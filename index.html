@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opening WhatsApp…</title>
+<style>
+  body { font: 16px/1.5 -apple-system, system-ui, sans-serif; background: #f7f7f5; color: #222; margin: 0; padding: 40px 16px; }
+  main { max-width: 520px; margin: 0 auto; }
+  a { color: #0563c1; }
+</style>
+</head>
+<body>
+<main>
+  <p id="msg">Opening WhatsApp…</p>
+  <p id="fallback" hidden>If nothing happened, <a id="go" href="#">click here</a>. This needs Firefox with the
+    “Open external links in a container” add-on.</p>
+</main>
+<script>
+  // Everything after "#" stays in this browser; it is never sent to any server.
+  // Link format: #c=WA1&phone=91XXXXXXXXXX&text=Hello
+  const p = new URLSearchParams(location.hash.slice(1));
+  const box = (p.get("c") || "").trim();
+  let phone = (p.get("phone") || "").replace(/\D/g, "");
+  if (phone.length === 10) phone = "91" + phone;
+  const text = p.get("text") || "";
+  const msg = document.getElementById("msg");
+  if (!box || phone.length < 10) {
+    msg.textContent = "This link is missing the container name or a valid phone number.";
+  } else {
+    const wa = "https://web.whatsapp.com/send?phone=" + phone + (text ? "&text=" + encodeURIComponent(text) : "");
+    const target = "ext+container:name=" + encodeURIComponent(box) + "&url=" + encodeURIComponent(wa);
+    document.getElementById("go").href = target;
+    document.getElementById("fallback").hidden = false;
+    msg.textContent = "Opening WhatsApp in container " + box + "…";
+    location.href = target;
+  }
+</script>
+</body>
+</html>
