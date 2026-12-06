@@ -20,22 +20,31 @@
 <script>
   // Everything after "#" stays in this browser; it is never sent to any server.
   // Link format: #c=WA1&phone=91XXXXXXXXXX&text=Hello
-  const p = new URLSearchParams(location.hash.slice(1));
-  const box = (p.get("c") || "").trim();
-  let phone = (p.get("phone") || "").replace(/\D/g, "");
-  if (phone.length === 10) phone = "91" + phone;
-  const text = p.get("text") || "";
-  const msg = document.getElementById("msg");
-  if (!box || phone.length < 10) {
-    msg.textContent = "This link is missing the container name or a valid phone number.";
-  } else {
+  // Runs on first load AND whenever the "#..." part changes, so a reused tab
+  // always opens the chat for the link that was just clicked (not the previous one).
+  function openChat() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    const box = (p.get("c") || "").trim();
+    let phone = (p.get("phone") || "").replace(/\D/g, "");
+    if (phone.length === 10) phone = "91" + phone;
+    const text = p.get("text") || "";
+    const msg = document.getElementById("msg");
+    if (!box || phone.length < 10) {
+      msg.textContent = "This link is missing the container name or a valid phone number.";
+      document.getElementById("fallback").hidden = true;
+      return;
+    }
     const wa = "https://web.whatsapp.com/send?phone=" + phone + (text ? "&text=" + encodeURIComponent(text) : "");
     const target = "ext+container:name=" + encodeURIComponent(box) + "&url=" + encodeURIComponent(wa);
     document.getElementById("go").href = target;
     document.getElementById("fallback").hidden = false;
-    msg.textContent = "Opening WhatsApp in container " + box + "…";
+    msg.textContent = "Opening chat with +" + phone + " in container " + box + "…";
     location.href = target;
   }
+  openChat();
+  window.addEventListener("hashchange", openChat);
+  // Firefox can restore this page from its back/forward cache without re-running scripts.
+  window.addEventListener("pageshow", e => { if (e.persisted) openChat(); });
 </script>
 </body>
 </html>
